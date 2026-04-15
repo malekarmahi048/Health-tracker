@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Tracker - Fresher Project</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }h1 {
+  text-align: center;
+  color: #1f4e79;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-top: 12px;
+}
+
+input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+button {
+  margin-top: 15px;
+  width: 100%;
+  padding: 10px;
+  background: #1f4e79;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #163a5c;
+}
+
+.card {
+  margin-top: 20px;
+  padding: 15px;
+  background: #e9f1f7;
+  border-radius: 8px;
+}
+
+.bar {
+  height: 10px;
+  background: #ddd;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.fill {
+  height: 100%;
+  background: #2ec4b6;
+  width: 0%;
+}
+
+.status {
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+  </style>
+</head>
+<body><h1>Health Tracker Dashboard</h1><div class="container"><label>Water Intake (goal: 8 glasses)</label> <input type="number" id="water" />
+
+<label>Steps (goal: 10000)</label> <input type="number" id="steps" />
+
+<label>Sleep (goal: 8 hours)</label> <input type="number" id="sleep" />
+
+<label>Weight (kg)</label> <input type="number" id="weight" />
+
+<button onclick="saveData()">Update Tracker</button> <button onclick="resetData()">Reset</button>
+
+  <div id="status" class="status"></div>
+  <div id="output"></div></div><script>
+  const goals = {
+    water: 8,
+    steps: 10000,
+    sleep: 8
+  };
+
+  function saveData() {
+    let data = {
+      water: Number(document.getElementById('water').value || 0),
+      steps: Number(document.getElementById('steps').value || 0),
+      sleep: Number(document.getElementById('sleep').value || 0),
+      weight: Number(document.getElementById('weight').value || 0)
+    };
+
+    localStorage.setItem('healthData', JSON.stringify(data));
+    render();
+  }
+
+  function resetData() {
+    localStorage.removeItem('healthData');
+    render();
+  }
+
+  function getData() {
+    return JSON.parse(localStorage.getItem('healthData')) || {
+      water: 0,
+      steps: 0,
+      sleep: 0,
+      weight: 0
+    };
+  }
+
+  function calculateHealthStatus(data) {
+    let waterScore = Math.min(data.water / goals.water, 1);
+    let stepsScore = Math.min(data.steps / goals.steps, 1);
+    let sleepScore = Math.min(data.sleep / goals.sleep, 1);
+
+    let avg = (waterScore + stepsScore + sleepScore) / 3;
+
+    if (avg >= 0.8) return "Good Health 👍";
+    if (avg >= 0.5) return "Moderate Health ⚠️";
+    return "Poor Health ❌";
+  }
+
+  function render() {
+    const data = getData();
+    const output = document.getElementById('output');
+    const status = document.getElementById('status');
+
+    const waterPercent = Math.min((data.water / goals.water) * 100, 100);
+    const stepsPercent = Math.min((data.steps / goals.steps) * 100, 100);
+    const sleepPercent = Math.min((data.sleep / goals.sleep) * 100, 100);
+
+    status.innerHTML = calculateHealthStatus(data);
+
+    output.innerHTML = `
+      <div class="card">
+        <h3>Water Intake</h3>
+        <p>${data.water} / ${goals.water} glasses</p>
+        <div class="bar"><div class="fill" style="width:${waterPercent}%"></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Steps</h3>
+        <p>${data.steps} / ${goals.steps}</p>
+        <div class="bar"><div class="fill" style="width:${stepsPercent}%"></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Sleep</h3>
+        <p>${data.sleep} / ${goals.sleep} hours</p>
+        <div class="bar"><div class="fill" style="width:${sleepPercent}%"></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Weight</h3>
+        <p>${data.weight} kg</p>
+      </div>
+    `;
+  }
+
+  window.onload = render;
+</script></body>
+</html>...
